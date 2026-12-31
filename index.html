@@ -607,7 +607,7 @@ const wrong=(m,cost)=>{sfx.bad();buzz([50,40,50]);shake();toast(m||'Not quite.')
 let hn=0;
 const say=t=>{$('#alfred').textContent=t?'Alfred: '+t:''};
 const hintsFor=()=>{if(state.stage===0)return P.gateHints;if(state.stage>=2&&state.stage<=NR+1)return state.solved['r'+(state.stage-2)]?null:P.riddles[state.stage-2].hints;return null};
-$('#hint').onclick=()=>{const h=hintsFor();if(!h)return;if(hn>0&&state.stage>=2&&state.stage<=S_FINAL){state.hints++;hit(P.meter.hintCost);toast('Alfred’s hint costs '+P.meter.hintCost+'% integrity')}say(h[Math.min(hn++,h.length-1)])};
+$('#hint').onclick=()=>{const h=hintsFor();if(!h)return;if(hn>0&&state.stage>=2&&state.stage<=S_FINAL){state.hints++;hit(P.meter.hintCost);toast('Alfred’s hint costs '+P.meter.hintCost+'% integrity')}pingN(P.herShort+' asked Alfred for a hint','Stage '+state.stage+', hint '+(hn+1)+(hn>0?' (costs integrity)':' (free)')+'. Integrity '+Math.max(0,state.integ)+'%.',{priority:2,tags:['bulb']});say(h[Math.min(hn++,h.length-1)])};
 
 function tracker(){
   $('#st').textContent=state.stage===0?'BADGE CHECK':state.stage===S_END?'CLOSED':'STAGE '+String(state.stage).padStart(2,'0')+' / '+String(S_END-1).padStart(2,'0');
@@ -747,9 +747,10 @@ function riddle(i){
     if(ok(v))return win(false);
     state.tries[key]=tries()+1;save();ans.select();
     fb.innerHTML='<div class="status bad"></div>';fb.firstChild.textContent=pick(P.taunts);
+    pingN(P.herShort+': wrong answer on riddle '+(i+1),'She typed: “'+v+'” (try '+tries()+', integrity '+Math.max(0,state.integ-P.meter.wrongCost)+'%).',{priority:3,tags:['x']});
     wrong(null,P.meter.wrongCost);
-    if(tries()>=3&&!$('#rv')){const b=btn('ALFRED, JUST TELL ME ('+P.meter.revealCost+'% integrity)',()=>{hit(P.meter.revealCost);ans.value=R.answers[0];win(false)},'ghost');b.id='rv';fb.append(b)}};
-  if(!done&&tries()>=3){const b=btn('ALFRED, JUST TELL ME ('+P.meter.revealCost+'% integrity)',()=>{hit(P.meter.revealCost);ans.value=R.answers[0];win(false)},'ghost');b.id='rv';fb.append(b)}
+    if(tries()>=3&&!$('#rv')){const b=btn('ALFRED, JUST TELL ME ('+P.meter.revealCost+'% integrity)',()=>{hit(P.meter.revealCost);pingN(P.herShort+' gave up on riddle '+(i+1),'She used “Alfred, just tell me”. Answer revealed: '+R.answers[0]+'.',{priority:3,tags:['flag']});ans.value=R.answers[0];win(false)},'ghost');b.id='rv';fb.append(b)}};
+  if(!done&&tries()>=3){const b=btn('ALFRED, JUST TELL ME ('+P.meter.revealCost+'% integrity)',()=>{hit(P.meter.revealCost);pingN(P.herShort+' gave up on riddle '+(i+1),'She used “Alfred, just tell me”. Answer revealed: '+R.answers[0]+'.',{priority:3,tags:['flag']});ans.value=R.answers[0];win(false)},'ghost');b.id='rv';fb.append(b)}
   goB.onclick=()=>{sfx.click();submit()};ans.onkeydown=e=>{if(e.key==='Enter')submit()};
 }
 /* the glitch: the Riddler's cache leaks one photo */
@@ -891,7 +892,7 @@ var C=window.NOTIFY_CONFIG||{};
 
 /* ======== SETTINGS (edit here, or override with window.NOTIFY_CONFIG) ======== */
 var SERVER=String(C.server||'https://ntfy.sh').replace(/\/+$/,'');
-var TOPIC =C.topic||'case1117';       // your private ntfy topic, the same for every gift
+var TOPIC =C.topic||'case1117';       // your ntfy topic for this case
 var GIFT  =C.gift ||document.title||'Gift';          // shown in front of every notification title
 var AUTO_OPEN=C.autoOpen===true;                     // true = ping once the first time the gift is opened on a device
 /* ============================================================================ */
